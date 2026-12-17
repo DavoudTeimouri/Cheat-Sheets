@@ -44,7 +44,7 @@ kubectl describe networkpolicy <np> -n <ns>
 ```bash
 kubectl get networkpolicy -A
 kubectl describe networkpolicy <np> -n <ns>
-kubectl get pod <pod> -n <ns> -o yaml \| grep -A10 networkPolicy
+kubectl get pod <pod> -n <ns> -o yaml | grep -A10 networkPolicy
 ```
 - Default-deny policy blocking egress/ingress → add explicit allow rules for required ports/peers
 - `podSelector` empty → policy applies to ALL pods in namespace (careful!)
@@ -64,8 +64,8 @@ kubectl get configmap coredns -n kube-system -o yaml
 
 ```bash
 kubectl get ingressclass
-kubectl get ingress -n <ns> -o yaml \| grep -A5 ingressClassName
-kubectl get -n ingress-nginx deployment/ingress-nginx-controller -o yaml \| grep image
+kubectl get ingress -n <ns> -o yaml | grep -A5 ingressClassName
+kubectl get -n ingress-nginx deployment/ingress-nginx-controller -o yaml | grep image
 ```
 - 404 on all paths → `ingressClassName: nginx` not set, or wrong class
 - TLS handshake fails → Secret missing `tls.crt`/`tls.key` keys, cert not covering host
@@ -76,7 +76,7 @@ kubectl get -n ingress-nginx deployment/ingress-nginx-controller -o yaml \| grep
 #!/bin/bash
 set -u
 NS="${1:-default}"
-echo "== dns test =="; kubectl run dns-test --rm -i --tty --image=busybox -n "$NS" -- nslookup kubernetes.default.svc.cluster.local 2>&1 \| tail -3 || true
+echo "== dns test =="; kubectl run dns-test --rm -i --tty --image=busybox -n "$NS" -- nslookup kubernetes.default.svc.cluster.local 2>&1 | tail -3 || true
 echo "== endpoints empty? =="; kubectl get endpoints -n "$NS" 2>/dev/null || true
 echo "== networkpolicies =="; kubectl get networkpolicy -n "$NS" 2>/dev/null || true
 echo OK

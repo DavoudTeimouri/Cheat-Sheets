@@ -50,7 +50,7 @@ ceph osd reweight <id> <weight>
 ```bash
 ceph osd stat
 ceph osd tree
-ceph osd dump \| grep -i down
+ceph osd dump | grep -i down
 systemctl status ceph-osd@<id>
 journalctl -u ceph-osd@<id>
 df -h /var/lib/ceph/osd/<fsid>-<id>
@@ -64,7 +64,7 @@ iostat -x 1
 ## PG states deep dive
 
 ```bash
-ceph pg dump pgs \| awk '{print $2, $10, $14}' \| sort \| uniq -c
+ceph pg dump pgs | awk '{print $2, $10, $14}' | sort | uniq -c
 ceph pg <pgid> query
 ceph pg <pgid> stat
 ```
@@ -238,11 +238,6 @@ echo OK
 - Changing `full_ratio` / `backfillfull_ratio` reduces the safety margin that prevents OSDs from running out of usable space. Treat as emergency breathing room, not the repair; restore defaults after adding capacity or deleting data.
 - Free space first: delete snapshots, trim RBD, lower retention, delete known-disposable data before touching ratios.
 
-## Safety
-
-- Marking an OSD `in` triggers recovery; don't mark multiple failing disks in at once (backfill storm).
-- `ceph osd pool set <pool> size 1` risks data loss on single failure; only for temporary shrink.
-
 ---
 
 ## Verified solutions from web docs (official Ceph docs)
@@ -262,6 +257,6 @@ echo OK
 - `PG_DAMAGED` / `OSD_SCRUB_ERRORS` at `HEALTH_ERR` = inconsistent replicas; needs repair.
 
 ### Network
-- `netstat -a \| grep ceph`, `netstat -s` for stats. Private network failure while public works → OSDs mark each other down/up (flapping). Use `noup`/`nodown` to freeze states during diagnosis.
+- `netstat -a | grep ceph`, `netstat -s` for stats. Private network failure while public works → OSDs mark each other down/up (flapping). Use `noup`/`nodown` to freeze states during diagnosis.
 
 <ponytail: Scope ceiling — OSD + PG + CRUSH layers; add BlueStore/rocksdb tuning and cephadm OSD orchestration when adopted.</ponytail>

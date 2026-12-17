@@ -23,7 +23,7 @@ kubectl describe node <node> | grep -i taint
 - Pods not scheduling: node has taint without matching toleration
 - Node cordoned: no new pods scheduled → `kubectl uncordon`
 
-## 5. Node scheduling disabled (cordoned / tainted)
+## 3. Node scheduling disabled (cordoned / tainted)
 
 **Category:** Cloud-Native
 
@@ -108,7 +108,7 @@ echo OK
 - Removing a taint may allow unrelated pods to schedule on the node; verify the taint was intentional before removing.
 
 ---
-## 3. Kubelet eviction / node pressure
+## 4. Kubelet eviction / node pressure
 
 ```bash
 kubectl describe node <node> | grep -A5 Allocatable
@@ -118,7 +118,7 @@ kubectl get events --sort-by=.lastTimestamp
 - PID pressure: increase `--max-pids`, limit container PIDs
 - Memory pressure: evict low-priority pods, add nodes
 
-## 4. kube-proxy issues
+## 5. kube-proxy issues
 
 ```bash
 kubectl get pods -n kube-system -l k8s-app=kube-proxy
@@ -130,9 +130,9 @@ iptables -t nat -L | grep KUBE   # iptables mode
 ## Kubelet eviction / node pressure deep dive
 
 ```bash
-kubectl describe node <node> \| grep -A5 Allocatable
+kubectl describe node <node> | grep -A5 Allocatable
 kubectl get events --sort-by=.lastTimestamp
-kubectl describe node <node> \| grep -iE 'pressure|evict'
+kubectl describe node <node> | grep -iE 'pressure|evict'
 ```
 - Disk pressure → `/var/lib/kubelet` full → evict pods, image GC (`crictl rmi --prune`), expand disk
 - PID pressure → increase `--max-pids`, limit container PIDs
@@ -143,10 +143,10 @@ kubectl describe node <node> \| grep -iE 'pressure|evict'
 ```bash
 kubectl get pods -n kube-system -l k8s-app=kube-proxy
 kubectl logs -n kube-system daemonset/kube-proxy
-iptables -t nat -L \| grep KUBE   # iptables mode
+iptables -t nat -L | grep KUBE   # iptables mode
 ipvsadm -ln                      # IPVS mode
 ```
-- Services not reachable → kube-proxy crashed, IPVS vs iptables mode mismatch, conntrack full (`conntrack -L \| wc -l`)
+- Services not reachable → kube-proxy crashed, IPVS vs iptables mode mismatch, conntrack full (`conntrack -L | wc -l`)
 
 ## Cordon / drain / uncordon
 
@@ -154,20 +154,20 @@ ipvsadm -ln                      # IPVS mode
 kubectl cordon <node>            # mark unschedulable
 kubectl drain <node> --ignore-daemonsets --delete-emptydir-data   # evict pods
 kubectl uncordon <node>          # mark schedulable again
-kubectl get nodes \| grep <node>
+kubectl get nodes | grep <node>
 ```
 - Drain blocked by PDB → lower `maxUnavailable` or add replicas
 - Drain blocked by local storage → pods with `emptyDir` can't move; delete data or use `--delete-emptydir-data`
 
-## Verification
+## Verification: kubelet, kube-proxy, drain
 
 ```bash
 #!/bin/bash
 set -u
 NODE="${1:-}"
 echo "== node =="; kubectl get node "$NODE" 2>/dev/null || true
-echo "== pressure =="; kubectl describe node "$NODE" 2>/dev/null \| grep -iE 'pressure|kubelet' \| head -5 || true
-echo "== pods on node =="; kubectl get pods -A --field-selector spec.nodeName="$NODE" 2>/dev/null \| head -10 || true
+echo "== pressure =="; kubectl describe node "$NODE" 2>/dev/null | grep -iE 'pressure|kubelet' | head -5 || true
+echo "== pods on node =="; kubectl get pods -A --field-selector spec.nodeName="$NODE" 2>/dev/null | head -10 || true
 echo OK
 ```
 

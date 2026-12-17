@@ -43,7 +43,7 @@ docker system prune
 - Image pull fails → registry auth (`docker login`), network to registry, image name/typo
 - No space left on device → `/var/lib/docker` full; prune images/containers/volumes, expand disk
 - Container can't resolve DNS → `--dns`, Docker daemon DNS (`/etc/docker/daemon.json`), host `/etc/resolv.conf` uses 127.0.0.1 (Docker can't use loopback)
-- Port already allocated → `ss -tlnp \| grep <port>`; stop conflicting service or change `published` port
+- Port already allocated → `ss -tlnp | grep <port>`; stop conflicting service or change `published` port
 
 ## Verification
 
@@ -51,7 +51,7 @@ docker system prune
 #!/bin/bash
 set -u
 echo "== docker =="; docker info >/dev/null 2>&1 && echo docker-ok || echo docker-n/a
-echo "== containers =="; docker ps -aq 2>/dev/null \| wc -l
+echo "== containers =="; docker ps -aq 2>/dev/null | wc -l
 echo OK
 ```
 

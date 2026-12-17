@@ -67,7 +67,8 @@ ceph df
 ceph osd df
 df -h /var/lib/ceph/osd/*
 ```
-- `nearfull` (85%): delete data, add OSDs/disks
+- `nearfull` (85%): early warning — delete data, add OSDs/disks
+- `backfillfull` (90%): OSD refuses new backfill reservations; recovery stalls — delete data or add capacity
 - `full` (95%): writes blocked — free space immediately (delete snapshots, trim RBD, lower retention) or add capacity
 - Skewed pools waste space — check `max_avail` vs `bytes_used` in `ceph df`
 
@@ -75,14 +76,14 @@ df -h /var/lib/ceph/osd/*
 
 ```bash
 rbd ls -p <pool>
-rbd info <pool>/</tool_call>
-rbd snap ls <pool>/</tool_call>
-rbd map <pool>/</tool_call>
-rbd unmap /dev/rbd/<pool>/</tool_call>
+rbd info <pool>/<image>
+rbd snap ls <pool>/<image>
+rbd map <pool>/<image>
+rbd unmap /dev/rbd/<pool>/<image>
 ```
-- Cannot map: kernel module `rbd` not loaded (`modprobe rbd`), libceph/client version mismatch, image locked (`rbd lock rm <pool>/</tool_call> <locker-id>`)
+- Cannot map: kernel module `rbd` not loaded (`modprobe rbd`), libceph/client version mismatch, image locked (`rbd lock rm <pool>/<image> <locker-id>`)
 - Slow performance: check `rbd cache` settings, `rbd-mirror` lag, qemu version
-- Snapshot fill: delete old snapshots, flatten clones (`rbd flatten <pool>/</tool_call>`)
+- Snapshot fill: delete old snapshots, flatten clones (`rbd flatten <pool>/<image>`)
 
 ## 7. CephFS
 

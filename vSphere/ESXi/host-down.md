@@ -5,8 +5,8 @@
 ```bash
 # Enable SSH via DCUI first, then:
 services.sh restart
-/esxcli/system/vmknic/list
-/esxcli/network/ip/interface/list
+esxcli system vmknic list
+esxcli network ip interface list
 ping <vcenter-ip>
 ```
 - Management network down: check vmk0 IP, VLAN, and physical switch port
@@ -63,8 +63,8 @@ vim-cmd vmsvc/tools.upgrade <vmid>
 
 ```bash
 services.sh restart
-/esxcli/system/vmknic/list
-/esxcli/network/ip/interface/list
+esxcli system vmknic list
+esxcli network ip interface list
 ping <vcenter-ip>
 vim-cmd vmsvc/getallvms
 vim-cmd vmsvc/power.on <vmid>
@@ -113,16 +113,15 @@ vim-cmd vmsvc/tools.upgrade <vmid>
 ```bash
 #!/bin/bash
 set -u
-echo "== hostd =="; services.sh status 2>/dev/null \| grep hostd || true
-echo "== storage =="; esxcli storage filesystem list 2>/dev/null \| head -5 || true
-echo "== vmotion vmk =="; esxcli network ip interface list 2>/dev/null \| grep -i vmotion || true
+echo "== hostd =="; services.sh status 2>/dev/null | grep hostd || true
+echo "== storage =="; esxcli storage filesystem list 2>/dev/null | head -5 || true
+echo "== vmotion vmk =="; esxcli network ip interface list 2>/dev/null | grep -i vmotion || true
 echo OK
 ```
 
 ## Safety
 
 - `services.sh restart` briefly drops management connectivity; do from DCUI or have console access.
-- Don't mark multiple failing disks `in` at once (backfill storm).
 
 ---
 

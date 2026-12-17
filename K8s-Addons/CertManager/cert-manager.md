@@ -21,7 +21,6 @@ kubectl logs -n cert-manager deployment/cert-manager --tail=100
 kubectl logs -n cert-manager deployment/cert-manager-cainjector --tail=100
 kubectl logs -n cert-manager deployment/cert-manager-webhook --tail=100
 kubectl get order -A
-kubots get challenge -A   # typo guard: use kubectl
 kubectl get challenge -A
 ```
 

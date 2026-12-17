@@ -67,8 +67,8 @@ vim-cmd vmsvc/tools.upgrade <vmid>
 #!/bin/bash
 set -u
 VMID="${1:-}"
-echo "== vms =="; vim-cmd vmsvc/getallvms 2>/dev/null \| head -5 || true
-[ -n "$VMID" ] && echo "== summary ==" && vim-cmd vmsvc/get.summary "$VMID" 2>/dev/null \| head -10 || true
+echo "== vms =="; vim-cmd vmsvc/getallvms 2>/dev/null | head -5 || true
+[ -n "$VMID" ] && echo "== summary ==" && vim-cmd vmsvc/get.summary "$VMID" 2>/dev/null | head -10 || true
 echo OK
 ```
 

@@ -54,16 +54,16 @@ kubectl get hpa -n <ns>
 kubectl describe hpa <hpa> -n <ns>
 kubectl get --raw /apis/metrics.k8s.io/v1beta1/nodes
 ```
-- No metrics → metrics-server not installed or APIAggregation broken (`kubectl get apiservices \| grep False`)
+- No metrics → metrics-server not installed or APIAggregation broken (`kubectl get apiservices | grep False`)
 - `certificate signed by unknown authority` → fix CA bundle in APIService or Kubelet TLS trust (`--kubelet-use-node-status-port`, TLS CA)
 - `targetValue`/`targetAverageValue` never reached → metric never collected or below threshold
 
 ## Eviction / pod priority deep dive
 
 ```bash
-kubectl describe node <node> \| grep -A5 Allocatable
+kubectl describe node <node> | grep -A5 Allocatable
 kubectl get priorityclass
-kubectl describe pod <pod> -n <ns> \| grep -i evict
+kubectl describe pod <pod> -n <ns> | grep -i evict
 ```
 - Preemption blocked → PriorityClass settings, PDBs blocking drain
 - Disk/memory/PID pressure → evict low-priority pods first
@@ -84,9 +84,9 @@ kubeadm certs renew all   # kubeadm clusters, then restart static pods
 ```bash
 #!/bin/bash
 set -u
-echo "== metrics API =="; kubectl get --raw /apis/metrics.k8s.io/v1beta1/nodes 2>&1 \| head -c 120; echo
-echo "== apiservices not True =="; kubectl get apiservices \| grep -v True \| head -5 || true
-echo "== hpa =="; kubectl get hpa -A 2>/dev/null \| head -5 || true
+echo "== metrics API =="; kubectl get --raw /apis/metrics.k8s.io/v1beta1/nodes 2>&1 | head -c 120; echo
+echo "== apiservices not True =="; kubectl get apiservices | grep -v True | head -5 || true
+echo "== hpa =="; kubectl get hpa -A 2>/dev/null | head -5 || true
 echo OK
 ```
 

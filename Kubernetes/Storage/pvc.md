@@ -35,7 +35,7 @@ kubectl describe pod <pod> -n <ns>   # events: FailedMount, MountVolume.SetUp fa
 
 ```bash
 kubectl describe pod <pod> -n <ns>   # events: FailedMount, MountVolume.SetUp failed
-kubectl get pv <pv> -o yaml \| grep -A15 csi
+kubectl get pv <pv> -o yaml | grep -A15 csi
 kubectl get sc <sc> -o yaml
 ```
 - Wrong `subPath`, `readOnly`, or `mountPath`
@@ -56,7 +56,7 @@ kubectl describe pv <pv>
 
 ```bash
 kubectl get sc
-kubectl get sc <sc> -o yaml \| grep -E 'provisioner:|reclaimPolicy:|volumeBindingMode:'
+kubectl get sc <sc> -o yaml | grep -E 'provisioner:|reclaimPolicy:|volumeBindingMode:'
 ```
 - `volumeBindingMode: WaitForFirstConsumer` → PV provisioned when pod scheduled (needed for zone topology)
 - `reclaimPolicy: Delete` → PV deleted with PVC (data loss risk)
@@ -71,7 +71,7 @@ PVC="${1:-}"
 NS="${2:-default}"
 echo "== pvc =="; kubectl get pvc "$PVC" -n "$NS" 2>/dev/null || true
 echo "== pv bound =="; kubectl get pv -l "claim.namespace=$NS,claim.name=$PVC" 2>/dev/null || true
-echo "== events =="; kubectl describe pvc "$PVC" -n "$NS" 2>/dev/null \| grep -iE 'failed|mount|attach|provision' \| tail -5 || true
+echo "== events =="; kubectl describe pvc "$PVC" -n "$NS" 2>/dev/null | grep -iE 'failed|mount|attach|provision' | tail -5 || true
 echo OK
 ```
 

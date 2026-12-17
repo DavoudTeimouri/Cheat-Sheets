@@ -4,46 +4,46 @@
 
 ```bash
 rbd ls -p <pool>
-rbd info <pool>/</tool_call>
-rbd map <pool>/</tool_call>
-rbd unmap /dev/rbd/<pool>/</tool_call>
+rbd info <pool>/<image>
+rbd map <pool>/<image>
+rbd unmap /dev/rbd/<pool>/<image>
 ```
 - Kernel module `rbd` not loaded: `modprobe rbd`
 - libceph/client version mismatch vs cluster
-- Image locked: `rbd lock rm <pool>/</tool_call> <locker-id>`
+- Image locked: `rbd lock rm <pool>/<image> <locker-id>`
 
 ## 2. RBD snapshots / clones
 
 ```bash
-rbd snap ls <pool>/</tool_call>
+rbd snap ls <pool>/<image>
 ```
-- Snapshot fill: delete old snapshots, flatten clones (`rbd flatten <pool>/</tool_call>`)
+- Snapshot fill: delete old snapshots, flatten clones (`rbd flatten <pool>/<image>`)
 - Cannot delete snapshot with watchers: `rbd unmap` all clients first
 
 ## 3. Slow RBD performance
 
 - Check `rbd cache` settings in `ceph.conf` / guest
-- `rbd-mirror` lagging: `rbd mirror image status <pool>/</tool_call>`
+- `rbd-mirror` lagging: `rbd mirror image status <pool>/<image>`
 - QEMU version too old for image features → disable `object-map`, `fast-diff`, `deep-flatten` on legacy clients
 
 ## RBD deep dive
 
 ```bash
 rbd ls -p <pool>
-rbd info <pool>/</tool_call>
-rbd snap ls <pool>/</tool_call>
-rbd map <pool>/</tool_call>
-rbd unmap /dev/rbd/<pool>/</tool_call>
-rbd lock ls <pool>/</tool_call>
+rbd info <pool>/<image>
+rbd snap ls <pool>/<image>
+rbd map <pool>/<image>
+rbd unmap /dev/rbd/<pool>/<image>
+rbd lock ls <pool>/<image>
 ```
-- Cannot map → kernel module `rbd` not loaded (`modprobe rbd`), libceph/client version mismatch, image locked (`rbd lock rm <pool>/</tool_call> <locker-id>`)
+- Cannot map → kernel module `rbd` not loaded (`modprobe rbd`), libceph/client version mismatch, image locked (`rbd lock rm <pool>/<image> <locker-id>`)
 - Slow performance → check `rbd cache` settings in `ceph.conf`/guest, `rbd-mirror` lag (`rbd mirror image status`), qemu version
-- Snapshot fill → delete old snapshots, flatten clones (`rbd flatten <pool>/</tool_call>`)
+- Snapshot fill → delete old snapshots, flatten clones (`rbd flatten <pool>/<image>`)
 
 ## RBD image features & legacy clients
 
 ```bash
-rbd feature disable <pool>/</tool_call> object-map fast-diff deep-flatten   # old kernel client
+rbd feature disable <pool>/<image> object-map fast-diff deep-flatten   # old kernel client
 ```
 - Old kernel client can't map image with new features → disable features or upgrade client
 
