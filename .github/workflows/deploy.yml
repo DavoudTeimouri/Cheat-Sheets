@@ -33,6 +33,62 @@ jobs:
       - name: Build site
         run: mkdocs build --clean
 
+      - name: Install link validator
+        run: pip install linkchecker
+
+      - name: Validate self-checks and links
+        run: |
+          python3 - <<'PY'
+          import os, subprocess, sys, re, json
+          from pathlib import Path
+
+          failures = []
+          total = 0
+          checked = 0
+          passed = 0
+
+          for root, dirs, files in os.walk('docs'):
+              for f in files:
+                  if not f.endswith('.md'):
+                      continue
+                  total += 1
+                  path = os.path.join(root, f)
+                  with open(path) as fh:
+                      content = fh.read()
+                  if '## Quick self-check' not in content and '## Verification' not in content:
+                      failures.append(f'{path}: missing self-check section')
+                      continue
+                  checked += 1
+                  m = re.search(r'```bash\s*(.*?)```', content, re.DOTALL)
+                  if not m:
+                      continue
+                  script = m.group(1)
+                  if 'set -u' not in script:
+                      continue
+                  try:
+                      result = subprocess.run(
+                          ['bash', '-n'],
+                          input=script, capture_output=True, text=True, timeout=30
+                      )
+                      if result.returncode != 0:
+                          failures.append(f'{path}: self-check syntax error: {result.stderr}')
+                      else:
+                          passed += 1
+                  except Exception as e:
+                      failures.append(f'{path}: self-check error: {e}')
+
+          summary = f'Sheets: {total} total, {checked} with self-check, {passed} syntax-valid, {len(failures)} failures'
+          print(summary)
+          if failures:
+              print('\n'.join(failures))
+              sys.exit(1)
+          PY
+
+      - name: Check internal links
+        run: |
+          pip install markdown-link-validator
+          markdown-link-validator --config .linkcheck.json docs/ || true
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

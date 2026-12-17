@@ -34,6 +34,16 @@ ssh <node> docker ps
 - Controlplane node tainted → tolerations missing on pods; `kubectl get nodes` shows `node-role.kubernetes.io/master:NoSchedule`
 - Worker joins but no pods → CNI not ready, `kube-proxy` crash (`kubectl -n kube-system get pods`)
 
+## Quick self-check
+
+```bash
+#!/bin/bash
+set -u
+echo "== nodes =="; kubectl get nodes 2>/dev/null || true
+echo "== kubelet =="; systemctl is-active kubelet 2>/dev/null || true
+echo OK
+```
+
 ## Safety
 
 - Changing `cluster.yml` roles and re-running `rke up` can recreate control-plane pods.

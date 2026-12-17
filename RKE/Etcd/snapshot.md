@@ -64,6 +64,16 @@ kubectl get nodes
 - Nodes: `/var/log/pods/`, `journalctl -u kubelet`, `docker logs <container>`
 - etcd: `/var/lib/etcd/` via `etcdctl` with client certs from `/etc/kubernetes/ssl`
 
+## Quick self-check
+
+```bash
+#!/bin/bash
+set -u
+echo "== rke version =="; rke --version 2>/dev/null || true
+echo "== cluster info =="; KUBECONFIG=kube_config_cluster.yml kubectl cluster-info 2>&1 | head -3 || true
+echo OK
+```
+
 ## Safety
 
 - `rke etcd snapshot restore` is destructive; only after confirming quorum loss.

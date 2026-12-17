@@ -40,6 +40,16 @@ system_images:
   kubernetes: registry.example.com/rancher/hyperkube:vX.X.X
 ```
 
+## Quick self-check
+
+```bash
+#!/bin/bash
+set -u
+echo "== rke version =="; rke --version 2>/dev/null || true
+echo "== docker =="; docker info 2>&1 | head -2 || true
+echo OK
+```
+
 ## Safety
 
 - `rke up` redeploys control-plane pods; brief API outage expected.

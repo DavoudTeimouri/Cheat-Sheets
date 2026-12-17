@@ -18,6 +18,16 @@
 - API key expired → generate new token in user profile, update scripts/terraform
 - SAML/AD/LDAP login fails → group mapping wrong, service account lacks `users` read, cert expired for LDAPS
 
+## Quick self-check
+
+```bash
+#!/bin/bash
+set -u
+echo "== rancher =="; docker ps | grep rancher/rancher || true
+echo "== api =="; curl -sk -o /dev/null -w '%{http_code}\n' https://localhost/ping 2>/dev/null || true
+echo OK
+```
+
 ## Safety
 
 - Changing SAML/OIDC config can lock out all admins; keep a local admin account as fallback.

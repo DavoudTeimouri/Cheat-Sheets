@@ -43,7 +43,7 @@ chronyc tracking
 - Rogue mon → `ceph mon remove <bad-mon-id>`
 - Adding mon → `ceph mon add <new-mon> <ip>`, then verify quorum
 
-## MON verification
+## Quick self-check
 
 ```bash
 #!/bin/bash

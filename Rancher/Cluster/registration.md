@@ -33,7 +33,7 @@ kubectl get cluster -A
 ```
 - Agent can't reach Rancher URL → API URL wrong, firewall TCP 443 from cluster nodes to Rancher
 - `cluster-agent` crash → wrong `clusterRegistrationToken`, expired token, time skew (NTP)
-- `rke2`/`k3s` install fails → `curl -sfL https://get.rke2.io \| sh -`; check `/var/log/rke2/*.log`, registry internet access
+- `rke2`/`k3s` install fails → `curl -sfL https://get.rke2.io | sh -`; check `/var/log/rke2/*.log`, registry internet access
 
 ## Provisioning deep dive
 
@@ -46,6 +46,16 @@ kubectl get cluster -A
 
 - RKE2: `/var/log/rke2/`, `/var/lib/rancher/rke2/server/logs/`
 - K3s: `/var/log/rancher/k3s/`, `journalctl -u rke2-agent`
+
+## Quick self-check
+
+```bash
+#!/bin/bash
+set -u
+echo "== cluster agent =="; kubectl get pods -n cattle-system -l app=cattle-cluster-agent 2>/dev/null || true
+echo "== rancher api =="; curl -sk -o /dev/null -w '%{http_code}\n' https://localhost/ping 2>/dev/null || true
+echo OK
+```
 
 ## Safety
 

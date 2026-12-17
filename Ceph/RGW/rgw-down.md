@@ -23,7 +23,7 @@ ceph radosgw-admin sync status
 ## RGW deep dive
 
 ```bash
-ceph osd lspools \| grep rgw
+ceph osd lspools | grep rgw
 ceph rgw stats
 radosgw-admin bucket list
 radosgw-admin bucket stats --bucket=<bucket>
@@ -33,15 +33,15 @@ radosgw-admin sync status
 - 503 → `radosgw` daemon down or frontend (civetweb/nginx) not listening
 - Objects not replicating → `ceph radosgw-admin sync status`, region/zone config mismatch
 
-## RGW verification
+## Quick self-check
 
 ```bash
 #!/bin/bash
 set -u
 BUCKET="${1:-}"
-echo "== rgw stats =="; ceph rgw stats 2>/dev/null \| head -5 || true
-echo "== buckets =="; radosgw-admin bucket list 2>/dev/null \| head -5 || true
-[ -n "$BUCKET" ] && echo "== bucket stats ==" && radosgw-admin bucket stats --bucket="$BUCKET" 2>/dev/null \| head -10 || true
+echo "== rgw stats =="; ceph rgw stats 2>/dev/null | head -5 || true
+echo "== buckets =="; radosgw-admin bucket list 2>/dev/null | head -5 || true
+[ -n "$BUCKET" ] && echo "== bucket stats ==" && radosgw-admin bucket stats --bucket="$BUCKET" 2>/dev/null | head -10 || true
 echo OK
 ```
 
@@ -49,6 +49,9 @@ echo OK
 
 - RGW time skew breaks S3 auth signatures; sync NTP on clients and cluster.
 - Multi-site realm/zone changes can pause replication; verify with `radosgw-admin sync status`.
+- RGW keys/secrets: store in Ceph keyring files (`/etc/ceph/ceph.client.rgw.keyring`) with permissions `0600` owned by `ceph:ceph`; never commit to git.
+- Rotate RGW access/secret keys via `radosgw-admin user modify --uid=<user> --access-key=<new-access-key> --secret=<new-secret-key>`; update all client configs after rotation.
+- Restrict key file access: `chmod 600 /etc/ceph/ceph.client.rgw.keyring`; verify `ls -la /etc/ceph/ceph.client.rgw.keyring` shows owner `ceph`.
 
 ---
 

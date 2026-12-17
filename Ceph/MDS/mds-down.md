@@ -27,14 +27,14 @@ ceph fs set <fs> allow_standbys true
 - MDS laggy → too many files in one directory; add MDS instances or shard directories
 - Kernel client mount stuck → `ceph.ko` out of date vs monitor; use `ceph-fuse` as workaround
 
-## CephFS verification
+## Quick self-check
 
 ```bash
 #!/bin/bash
 set -u
 FS="${1:-cephfs}"
-echo "== fs status =="; ceph fs status "$FS" 2>/dev/null \| head -20 || true
-echo "== mds =="; ceph mds stat 2>/dev/null || true
+echo "== fs status =="; ceph fs status "$FS" 2>/dev/null || true
+echo "== mds stat =="; ceph mds stat 2>/dev/null || true
 echo OK
 ```
 

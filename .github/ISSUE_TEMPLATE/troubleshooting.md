@@ -8,6 +8,8 @@ body:
       value: |
         Thanks for contributing a troubleshooting step! Sheets live at `<Topic>/Generic/<topic>.md` (one markdown file per topic, symptom → cause → fix, with commands). See CONTRIBUTING.md for the full workflow.
 
+> ⚠️ **Security**: Never paste real tokens, passwords, private keys, kubeconfig contents, or secret values into any field. Use placeholders like `<token>`, `<secret-key>`, `<kubeconfig-path>` instead.
+
   - type: input
     id: topic
     attributes:

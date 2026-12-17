@@ -24,6 +24,14 @@
 - Replica VM missing → target datastore space, ESXi license limits, target VM powered on with snapshots
 - Seed drive → seed VM disks in correct folder/datastore, checksum matches
 
+## Quick self-check
+
+```powershell
+$ErrorActionPreference='SilentlyContinue'
+Write-Host "== Veeam services =="; Get-Service VeeamBackupSvc,VeeamTransportSvc | Select-Object Name,Status
+Write-Host OK
+```
+
 ## Safety
 
 - `VssSvc` restart on replication target interrupts application-consistent processing.
